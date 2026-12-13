@@ -18,6 +18,11 @@ public static class LoadoutMulti_Manager
 
     public static void ExposeData(LoadoutManager __instance)
     {
+        // A leftover entry has the same load ID as that of a new pawn with the same name.
+        if (Scribe.mode == LoadSaveMode.Saving)
+        {
+            assignedLoadoutsMulti.RemoveAll(x => x.Key.DestroyedOrNull() || x.Key.Dead);
+        }
         Scribe_Collections.Look(ref assignedLoadoutsMulti, "assignedLoadoutsMulti", LookMode.Reference, LookMode.Deep, ref keysWorkingList, ref valuesWorkingList, false);
         switch (Scribe.mode)
         {
