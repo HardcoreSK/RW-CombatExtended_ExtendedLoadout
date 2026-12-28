@@ -4,24 +4,26 @@
 		<Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
 
 		<OutputType>Library</OutputType>
-		<TargetFramework>net48</TargetFramework>
+		<TargetFramework>net10.0</TargetFramework>
 		<PlatformTarget>x64</PlatformTarget>
 
 		<!-- Modify [RootNamespace], [AssemblyName], [OutputPath], [VersionPrefix] -->
 		<RootNamespace>CombatExtended.ExtendedLoadout</RootNamespace>
 		<AssemblyName>CombatExtended.ExtendedLoadout</AssemblyName>
-		<OutputPath>../../Assemblies</OutputPath>
+		<OutputPath>../Assemblies</OutputPath>
 
 		<Authors>PirateBY</Authors>
 		<Copyright>PirateBY© 2021</Copyright>
 		<Company>Microsoft</Company>
-		<GameVersion Condition="'$(Version)' == ''">1.6</GameVersion>
+		<GameVersion Condition="'$(Version)' == ''">1.7</GameVersion>
+		<ModsPath Condition="'$(ModsPath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods</ModsPath>
 		<FileVersion>1.0.0</FileVersion>
 
 		<!-- do not generate pdb file -->
 		<DebugType>none</DebugType>
 
 		<DebugSymbols>false</DebugSymbols>
+		<GenerateDependencyFile>false</GenerateDependencyFile>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- allow unsafe code -->
@@ -41,14 +43,10 @@
 	<ItemGroup>
 
 		<!-- Mod -->
-		<Compile Include="..\**\*.cs" />
-		<Compile Remove="obj\**" />
-		<EmbeddedResource Remove="obj\**" />
-		<None Remove="obj\**" />
-		<Compile Remove="..\Loadout\Patches\CustomLoadouts\BetterPawnControl_Patch.cs" />
-		<Compile Remove="..\Loadout\Patches\CustomLoadouts\MedicinePatcher.cs" />
+		<Compile Remove="Loadout\Patches\CustomLoadouts\BetterPawnControl_Patch.cs" />
+		<Compile Remove="Loadout\Patches\CustomLoadouts\MedicinePatcher.cs" />
 		<Reference Include="CombatExtended">
-			<HintPath>..\..\..\CombatExtended\Assemblies\CombatExtended.dll</HintPath>
+			<HintPath>$(ModsPath)\CombatExtended\Assemblies\CombatExtended.dll</HintPath>
 			<Private>False</Private>
 		</Reference>
 		<PackageReference Include="Krafs.Publicizer" Version="2.3.0">
@@ -56,8 +54,8 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="Krafs.Rimworld.Ref" Version="$(GameVersion).*" />
-		<PackageReference Include="Lib.Harmony" Version="2.3.*" ExcludeAssets="Runtime" PrivateAssets="All" />
-		<PackageReference Include="UnlimitedHugs.Rimworld.HugsLib" Version="12.0.0" ExcludeAssets="Runtime" />
+		<PackageReference Include="Lib.Harmony" Version="3.0.0-rc.10" ExcludeAssets="Runtime" PrivateAssets="All" />
+		<PackageReference Include="UnlimitedHugs.Rimworld.HugsLib" Version="12.0.0" ExcludeAssets="Runtime" NoWarn="NU1701" />
 
 		<!-- Publicizer -->
 		<Publicize Include="Assembly-CSharp;CombatExtended" />

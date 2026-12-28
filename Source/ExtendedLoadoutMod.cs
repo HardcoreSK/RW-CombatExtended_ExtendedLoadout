@@ -111,7 +111,7 @@ public class ExtendedLoadoutMod : ModBase
             //BPC.Patch(Harmony);
         }
 
-        Harmony.PatchAll();
+        Harmony.PatchAll(typeof(ExtendedLoadoutMod).Assembly);
 
         if (!useMultiLoadouts) // disable unused patch
         {
