@@ -14,8 +14,8 @@ public class Dialog_ManageLoadouts_Patch
     [HarmonyTargetMethod]
     public static IEnumerable<MethodBase> TargetMethods()
     {
-        // 'Make loadout' button in Pawn inventory. Disabled as it's literally a one-use method
-        //yield return AccessTools.Method(typeof(ITab_Inventory), nameof(ITab_Inventory.SyncedAddLoadout));
+        // 'Make loadout' button in Pawn inventory
+        yield return AccessTools.Method(typeof(ITab_Inventory), nameof(ITab_Inventory.SyncedAddLoadout));
         // 'Manage loadouts' button in Assign tab
         yield return AccessTools.Method(typeof(PawnColumnWorker_Loadout), nameof(PawnColumnWorker_Loadout.DoHeader));
         // method replaced by PawnColumnWorker_Loadout_Multi

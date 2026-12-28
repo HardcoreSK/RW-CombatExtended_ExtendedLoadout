@@ -18,6 +18,17 @@ public class LoadoutConfig
 {
     public string label = "";
     public LoadoutSlotConfig[]? slots;
+    public bool dropUndefined = true;
+    public bool adHoc;
+    public int adHocMags = 4;
+    public int adHocMass;
+    public int adHocBulk;
+    public string parentLabel = "";
+    public float refillThreshold = 1f;
+    public float hpMin;
+    public float hpMax = 1f;
+    public QualityCategory qualityMin = QualityCategory.Awful;
+    public QualityCategory qualityMax = QualityCategory.Legendary;
 }
 
 [Serializable]
@@ -92,10 +103,23 @@ public static class LoadUtil
             i++;*//*
         }
         Log.Message("temp added");*/
+        var config = loadout.ToConfig();
+        var extended = loadout.Extended();
         return new LoadoutConfig
         {
-            label = loadout.label,
-            slots = loadout.ToConfig().slots.Select(x => new LoadoutSlotConfig { isGenericDef = x.isGenericDef,defName = x.defName,count= x.count}).ToArray()
+            label = config.label,
+            dropUndefined = config.dropUndefined,
+            adHoc = config.adHoc,
+            adHocMags = config.adHocMags,
+            adHocMass = config.adHocMass,
+            adHocBulk = config.adHocBulk,
+            parentLabel = config.parentLabel,
+            refillThreshold = extended.RefillThreshold,
+            hpMin = extended.HpRange.min,
+            hpMax = extended.HpRange.max,
+            qualityMin = extended.QualityRange.min,
+            qualityMax = extended.QualityRange.max,
+            slots = config.slots.Select(x => new LoadoutSlotConfig { isGenericDef = x.isGenericDef,defName = x.defName,count= x.count}).ToArray()
         };
     }
 
@@ -129,7 +153,14 @@ public static class LoadUtil
             ? loadoutConfig.label
             : LoadoutManager.GetUniqueLabel(loadoutConfig.label);
 
-        Loadout loadout = new Loadout(uniqueLabel);
+        Loadout loadout = new Loadout(uniqueLabel)
+        {
+            dropUndefined = loadoutConfig.dropUndefined,
+            adHoc = loadoutConfig.adHoc,
+            adHocMags = loadoutConfig.adHocMags,
+            adHocMass = loadoutConfig.adHocMass,
+            adHocBulk = loadoutConfig.adHocBulk
+        };
 
         unloadableDefNames = new List<string>();
 
@@ -148,6 +179,35 @@ public static class LoadUtil
         }
 
         return loadout;
+    }
+
+    public static void Import(IEnumerable<(Loadout loadout, LoadoutConfig config)> entries)
+    {
+        var imported = entries.ToList();
+        var importedByLabel = new Dictionary<string, Loadout>();
+        foreach (var (loadout, config) in imported)
+        {
+            loadout.uniqueID = LoadoutManager.GetUniqueLoadoutID();
+            var extended = loadout.Extended();
+            extended.RefillThreshold = config.refillThreshold;
+            extended.HpRange = new FloatRange(config.hpMin, config.hpMax);
+            extended.QualityRange = new QualityRange(config.qualityMin, config.qualityMax);
+            LoadoutManager.AddLoadout(loadout);
+            importedByLabel.TryAdd(config.label, loadout);
+        }
+
+        foreach (var (loadout, config) in imported)
+        {
+            if (config.parentLabel.NullOrEmpty())
+            {
+                continue;
+            }
+            if (!importedByLabel.TryGetValue(config.parentLabel, out var parent))
+            {
+                parent = LoadoutManager.GetLoadoutByLabel(config.parentLabel);
+            }
+            loadout.parentID = parent?.uniqueID ?? 0;
+        }
     }
 }
 
@@ -180,7 +240,7 @@ public class Dialog_SaveLoad : Window
     private const int elementHeight = 25;
     private const int margin = 5;
     private string _saveFileName = "";
-    private List<(string name, Loadout[] loadouts, LoadStatus status, string loadStatusMessage)> _files;
+    private List<(string name, Loadout[] loadouts, LoadoutConfig[] configs, LoadStatus status, string loadStatusMessage)> _files;
     private int _selectedFile = -1, _previousSelectedFile = -1;
     private string _savePath = GenFilePaths.SaveDataFolderPath + "/CE.ExtendedLoadouts";
     private Dictionary<Loadout, bool> _checkState = new();
@@ -226,12 +286,13 @@ public class Dialog_SaveLoad : Window
                 _files.Add(new(
                     Path.GetFileNameWithoutExtension(file),
                     loadouts,
+                    loadoutConfigs.configs!,
                     unloadableDefNames.Any() ? LoadStatus.Warning : LoadStatus.Fine,
                     unloadableDefNames.Any() ? "unloadableDefNames:\n" + string.Join("\n", unloadableDefNames) : string.Empty));
             }
             catch (Exception ex)
             {
-                _files.Add(new(Path.GetFileNameWithoutExtension(file), null!, LoadStatus.Error, ex.ToString()));
+                _files.Add(new(Path.GetFileNameWithoutExtension(file), null!, null!, LoadStatus.Error, ex.ToString()));
             }
         }
     }
@@ -298,10 +359,8 @@ public class Dialog_SaveLoad : Window
                     TooltipHandler.TipRegion(saveOrLoadIconRect, "CE_SL.Load".Translate());
                 if (Widgets.ButtonImage(saveOrLoadIconRect, Textures.Load))
                 {
-                    foreach (var loudout in GetCheckedLoadouts())
-                    {
-                        LoadoutManager.AddLoadout(loudout);
-                    }
+                    var checkedLoadouts = GetCheckedLoadouts();
+                    LoadUtil.Import(file.loadouts.Zip(file.configs, (loadout, config) => (loadout, config)).Where(x => checkedLoadouts.Contains(x.loadout)));
                     Close();
                 }
             }

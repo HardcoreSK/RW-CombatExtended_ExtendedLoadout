@@ -90,6 +90,17 @@ public class Loadout_Multi : Loadout, IExposable, ILoadReferenceable
     public void NotifyLoadoutChanged()
     {
         Slots = _loadouts.Prepend(PersonalLoadout).Where(x => x != null).SelectMany(x => x!.Slots).ToList();
+
+        var activeLoadouts = _loadouts.Prepend(PersonalLoadout).Where(x => x != null && !x.defaultLoadout).ToList();
+        dropUndefined = activeLoadouts.All(x => x!.dropUndefined);
+        var adHocLoadout = activeLoadouts.FirstOrDefault(x => x!.adHoc);
+        adHoc = adHocLoadout != null;
+        if (adHocLoadout != null)
+        {
+            adHocMags = adHocLoadout.adHocMags;
+            adHocMass = adHocLoadout.adHocMass;
+            adHocBulk = adHocLoadout.adHocBulk;
+        }
         DbgLog.Msg("Loadout_Multi.NotifyLoadoutChanged");
     }
 

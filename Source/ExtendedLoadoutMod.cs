@@ -90,7 +90,7 @@ public class ExtendedLoadoutMod : ModBase
             int idx = columns.FindIndex((PawnColumnDef x) => x.defName.Equals("Loadout"));
             if (idx != -1)
             {
-                IEnumerable<PawnColumnDef> columnDefs = GeneratePawnColumnDefs(MultiLoadoutsCount);
+                List<PawnColumnDef> columnDefs = GeneratePawnColumnDefs(MultiLoadoutsCount).ToList();
                 DefDatabase<PawnColumnDef>.Add(columnDefs);
                 columns.RemoveAt(idx);
                 columns.InsertRange(idx, columnDefs);

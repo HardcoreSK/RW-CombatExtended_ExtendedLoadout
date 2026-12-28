@@ -85,6 +85,14 @@ public static class LoadoutMulti_Manager
         }
     }
 
+    public static void NotifyLoadoutsChanged()
+    {
+        foreach (var loadoutMulti in assignedLoadoutsMulti.Values)
+        {
+            loadoutMulti.NotifyLoadoutChanged();
+        }
+    }
+
     public static IEnumerable<Loadout_Multi> LoadoutsMulti => assignedLoadoutsMulti.Values;
 
     [ClearDataOnNewGame]

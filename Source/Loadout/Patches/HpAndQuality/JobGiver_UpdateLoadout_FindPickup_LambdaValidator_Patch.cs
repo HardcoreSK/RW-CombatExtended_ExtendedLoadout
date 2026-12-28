@@ -95,3 +95,22 @@ public class JobGiver_UpdateLoadout_FindPickup_LambdaValidator_Patch
         return loadout.Extended().Allows(t);
     }
 }
+
+[HarmonyPatch]
+public class JobGiver_UpdateLoadout_FindPickup_LambdaCarrier_Patch
+{
+    static bool Prepare() => ExtendedLoadoutMod.Instance.useHpAndQualityInLoadouts;
+
+    [UsedImplicitly]
+    public static MethodBase TargetMethod()
+    {
+        return AccessTools.Method(AccessTools.Inner(typeof(JobGiver_UpdateLoadout), "<>c__DisplayClass9_0"), "<FindPickup>b__5");
+    }
+
+    [HarmonyPostfix]
+    [UsedImplicitly]
+    public static void FindPickup_Carrier(Pawn ___pawn, Thing t, ref bool __result)
+    {
+        __result = __result && JobGiver_UpdateLoadout_FindPickup_LambdaValidator_Patch.AllowEquip(___pawn, t);
+    }
+}

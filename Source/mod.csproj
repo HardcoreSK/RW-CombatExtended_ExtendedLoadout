@@ -43,8 +43,6 @@
 	<ItemGroup>
 
 		<!-- Mod -->
-		<Compile Remove="Loadout\Patches\CustomLoadouts\BetterPawnControl_Patch.cs" />
-		<Compile Remove="Loadout\Patches\CustomLoadouts\MedicinePatcher.cs" />
 		<Reference Include="CombatExtended">
 			<HintPath>$(ModsPath)\CombatExtended\Assemblies\CombatExtended.dll</HintPath>
 			<Private>False</Private>

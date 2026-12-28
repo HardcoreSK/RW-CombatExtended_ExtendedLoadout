@@ -30,7 +30,7 @@ public class Utility_HoldTracker_Patch
 
         Loadout? loadout = pawn.GetLoadout();
         ThingWithComps? gun = pawn.equipment?.Primary;
-        if (loadout == null || loadout.Slots.NullOrEmpty() || gun == null || !gun.def.IsWeapon)
+        if (loadout == null || loadout.Slots.NullOrEmpty() || gun == null || !gun.def.IsWeapon || pawn.IsItemQuestLocked(gun))
         {
             return;
         }
@@ -78,7 +78,7 @@ public class Utility_HoldTracker_Patch
             foreach (Thing thing in pawn.inventory.innerContainer)
             {
                 Thing thing2 = thing.GetInnerIfMinified();
-                if (!thing2.def.IsWeapon)
+                if (!thing2.def.IsWeapon || pawn.IsItemQuestLocked(thing))
                 {
                     continue;
                 }
@@ -106,7 +106,7 @@ public class Utility_HoldTracker_Patch
         foreach (Thing thing in pawn.inventory.innerContainer)
         {
             Thing thing2 = thing.GetInnerIfMinified();
-            if (thing2.def.IsWeapon && !loadoutExtended.Allows(thing2))
+            if (thing2.def.IsWeapon && !pawn.IsItemQuestLocked(thing) && !loadoutExtended.Allows(thing2))
             {
                 dropThing = thing2;
                 dropCount = 1;

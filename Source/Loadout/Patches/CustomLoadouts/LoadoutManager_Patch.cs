@@ -20,4 +20,11 @@ public static class LoadoutManager_Patch
     {
         LoadoutMulti_Manager.ExposeData(__instance);
     }
+
+    [HarmonyPatch(nameof(LoadoutManager.FinalizeInit))]
+    [HarmonyPostfix]
+    public static void FinalizeInit()
+    {
+        LoadoutMulti_Manager.NotifyLoadoutsChanged();
+    }
 }
